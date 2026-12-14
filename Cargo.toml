@@ -1,0 +1,18 @@
+[package]
+name = "auto_parry"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+skyline = { git = "SKYLINE_GIT_URL" }
+smash = { git = "SMASH_GIT_URL", features = ["weak_l2cvalue"] }
+memchr = "2.7"
+
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = 3
+
