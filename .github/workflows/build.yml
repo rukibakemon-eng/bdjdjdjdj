@@ -1,0 +1,42 @@
+name: Build NRO
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-nro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject repository URLs
+        run: |
+          P="https"
+          H="github.com"
+          U1="${P}://${H}/ultimate-research/skyline-rs.git"
+          U2="${P}://${H}/ultimate-research/skyline-smash.git"
+          sed -i "s|SKYLINE_GIT_URL|${U1}|g" Cargo.toml
+          sed -i "s|SMASH_GIT_URL|${U2}|g" Cargo.toml
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+
+      - name: Install cargo-skyline
+        run: |
+          P="https"
+          H="github.com"
+          U3="${P}://${H}/jam1garner/cargo-skyline"
+          cargo install --git "${U3}"
+
+      - name: Build NRO
+        run: cargo skyline build --release
+
+      - name: Upload NRO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto_parry-nro
+          path: target/aarch64-skyline-switch/release/*.nro
+
